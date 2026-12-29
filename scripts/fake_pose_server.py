@@ -7,8 +7,8 @@ import time
 import math
 
 SEND_RATE_HZ = 30
-SPEED = 1
-RADIUS = 2
+SPEED_RAD_PER_SEC = 1
+RADIUS_METERS = 2
 
 async def client_handler(websocket):
     print("client connected")
@@ -18,10 +18,10 @@ async def client_handler(websocket):
     try:
         while True:
             elapsed_time = time.monotonic() - start_time
-            angle = elapsed_time * SPEED
+            angle = elapsed_time * SPEED_RAD_PER_SEC
 
-            pos_x = RADIUS * math.cos(angle)
-            pos_y = RADIUS * math.sin(angle)
+            pos_x = RADIUS_METERS * math.cos(angle)
+            pos_y = RADIUS_METERS * math.sin(angle)
 
             message = {
                 "type": "pose",
@@ -30,7 +30,7 @@ async def client_handler(websocket):
                     "y": pos_y,
                     "z": 0
                 },
-                "rotation": {
+                "orientation": {
                     "x": 0,
                     "y": 0,
                     "z": 0,
@@ -46,8 +46,8 @@ async def client_handler(websocket):
         print("client disconnected")
 
 async def main():
-    print("server started")
     async with websockets.serve(client_handler, "0.0.0.0", 9090):
+        print("server started")
         await asyncio.Future()
 
 if __name__ == "__main__":
